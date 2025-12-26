@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>मेरी लोकेशन ट्रैकर</title>
+  <style>
+    body {font-family: system-ui, sans-serif; text-align:center; padding:40px; background:#f0f4f8;}
+    h1 {color:#2c3e50;}
+    button {padding:14px 32px; font-size:18px; margin:10px; border:none; border-radius:10px; cursor:pointer;}
+    #start {background:#27ae60; color:white;}
+    #stop {background:#e74c3c; color:white;}
+    #status {margin:30px; font-size:1.2rem; min-height:60px;}
+    .info {background:white; padding:20px; border-radius:12px; max-width:500px; margin:30px auto; box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+  </style>
+</head>
+<body>
+
+  <h1>मेरी लोकेशन ट्रैकर</h1>
+  <p>ये वेबसाइट सिर्फ़ आपकी इजाज़त से लोकेशन दिखाएगी</p>
+
+  <button id="start">लोकेशन दिखाओ</button>
+  <button id="stop" disabled>रोको</button>
+
+  <div id="status">तैयार...</div>
+
+  <div id="info" class="info" style="display:none;">
+    <p><b>अक्षांश (Latitude):</b> <span id="lat">---</span></p>
+    <p><b>देशांतर (Longitude):</b> <span id="lng">---</span></p>
+    <p><b>सटीकता:</b> <span id="acc">---</span> मीटर</p>
+    <p><b>समय:</b> <span id="time">---</span></p>
+  </div>
+
+  <script>
+    let watchId = null;
+    const startBtn = document.getElementById('start');
+    const stopBtn = document.getElementById('stop');
+    const status = document.getElementById('status');
+    const info = document.getElementById('info');
+
+    function showLoc(pos) {
+      document.getElementById('lat').textContent = pos.coords.latitude.toFixed(6);
+      document.getElementById('lng').textContent = pos.coords.longitude.toFixed(6);
+      document.getElementById('acc').textContent = Math.round(pos.coords.accuracy);
+      document.getElementById('time').textContent = new Date(pos.timestamp).toLocaleString('hi');
+      info.style.display = 'block';
+      status.innerHTML = '<span style="color:#27ae60">✓ लोकेशन मिल गई!</span>';
+    }
+
+    function showErr(err) {
+      let msg = "कुछ गड़बड़ हो गई";
+      if (err.code === 1) msg = "आपने लोकेशन की परमिशन नहीं दी";
+      else if (err.code === 2) msg = "लोकेशन उपलब्ध नहीं है";
+      else if (err.code === 3) msg = "टाइम आउट हो गया";
+      status.innerHTML = `<span style="color:#e74c3c">${msg}</span>`;
+      info.style.display = 'none';
+    }
+
+    startBtn.onclick = () => {
+      if (!navigator.geolocation) {
+        status.textContent = "आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता";
+        return;
+      }
+      status.textContent = "लोकेशन मांग रहा हूँ... (ब्राउज़र से परमिशन मांगेगा)";
+      navigator.geolocation.getCurrentPosition(showLoc, showErr, {enableHighAccuracy: true});
+    };
+
+    // Agar continuous tracking chahiye to niche wala code use kar sakte ho
+    /*
+    startBtn.onclick = () => {
+      watchId = navigator.geolocation.watchPosition(showLoc, showErr, {enableHighAccuracy: true});
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      status.textContent = "लाइव ट्रैकिंग चालू है...";
+    };
+
+    stopBtn.onclick = () => {
+      if (watchId) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      status.textContent = "ट्रैकिंग बंद कर दी गई";
+    };
+    */
+  </script>
+</body>
+</html>
